@@ -1,28 +1,48 @@
 import "./Login.css";
+
 function Login() {
   return (
-    <div className="login-page">
-      <h1>Bon retour</h1>
-      <p>Connecte-toi pour accéder à tes documents</p>
+    <div className="login-layout">
+      <div className="login-left">
+        <div className="brand">
+          <div className="brand-logo">+</div>
+          <span className="brand-name">Assistant IA</span>
+        </div>
+        <div className="brand-text">
+          <h2>Vos documents,<br />enfin utiles.</h2>
+          <p>Posez une question, obtenez une réponse sourcée en quelques secondes.</p>
+          <ul>
+            <li>Réponses fiables et citées</li>
+            <li>Vos données restent privées</li>
+          </ul>
+        </div>
+      </div>
 
-      <form>
-        <label>Email</label>
-        <input type="email" placeholder="nom@entreprise.com" />
+      <div className="login-right">
+        <div className="login-form">
+          <h1>Bon retour</h1>
+          <p className="subtitle">Connecte-toi pour accéder à tes documents</p>
 
-        <label>Mot de passe</label>
-        <input type="password" placeholder="••••••••" />
+          <form>
+            <label>Email</label>
+            <input type="email" placeholder="nom@entreprise.com" />
 
-    <div className="login-options">
-      <label className="remember">
-        <input type="checkbox" /> Se souvenir de moi
-      </label>
-      <span className="forgot">Mot de passe oublié ?</span>
-    </div>    
+            <label>Mot de passe</label>
+            <input type="password" placeholder="••••••••" />
 
-        <button type="submit">Se connecter</button>
-      </form>
+            <div className="login-options">
+              <label className="remember">
+                <input type="checkbox" /> Se souvenir de moi
+              </label>
+              <span className="forgot">Mot de passe oublié ?</span>
+            </div>
 
-      <p>Pas encore de compte ? Créer un compte</p>
+            <button type="submit">Se connecter</button>
+          </form>
+
+          <p className="signup">Pas encore de compte ? Créer un compte</p>
+        </div>
+      </div>
     </div>
   );
 }
