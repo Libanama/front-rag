@@ -1,3 +1,4 @@
+import logo from "../assets/logo.png";
 import "./Login.css";
 
 function Login() {
@@ -5,7 +6,7 @@ function Login() {
     <div className="login-layout">
       <div className="login-left">
         <div className="brand">
-          <div className="brand-logo">+</div>
+          <img src={logo} alt="Logo" className="brand-logo" />
           <span className="brand-name">Assistant IA</span>
         </div>
         <div className="brand-text">
