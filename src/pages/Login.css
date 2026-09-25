@@ -6,7 +6,7 @@
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-  font-family: Arial, sans-serif;
+  font-family: 'Inter', sans-serif;
 }
 
 /* Panneau gauche (violet) */
@@ -17,7 +17,8 @@
   padding: 48px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap:90px;
   text-align: left;
 }
 
@@ -96,6 +97,9 @@
   margin: 0 0 4px;
   color: #1f2430;
   font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+
 }
 
 .login-form .subtitle {
@@ -166,4 +170,21 @@
   text-align: center;
   color: #9aa0a6;
   font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .login-layout {
+    flex-direction: column;
+    max-width: 400px;
+    margin: 20px auto;
+    min-height: auto;
+  }
+  .login-left {
+    padding: 28px;
+    gap: 20px;
+  }
+  .brand-text p,
+  .brand-text ul {
+    display: none;
+  }
 }
