@@ -1,7 +1,14 @@
+import { useState } from "react";
 import logo from "../assets/logo.png";
 import "./Login.css";
 
 function Login() {
+  const [email, setEmail] = useState("");
+  const [motDePasse, setMotDePasse] = useState("");
+  const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
+  console.log("Email :", email, "| Mot de passe :", motDePasse);
+};
   return (
     <div className="login-layout">
       <div className="login-left">
@@ -24,12 +31,24 @@ function Login() {
           <h1>Bon retour</h1>
           <p className="subtitle">Connecte-toi pour accéder à tes documents</p>
 
-          <form>
+          <form onSubmit={handleSubmit}>
             <label>Email</label>
-            <input type="email" placeholder="nom@entreprise.com" />
+            <input
+            type="email"
+            placeholder="nom@entreprise.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+          />
 
             <label>Mot de passe</label>
-            <input type="password" placeholder="••••••••" />
+            <input
+            type="password"
+            placeholder="••••••••"
+            value={motDePasse}
+            onChange={(e) => setMotDePasse(e.target.value)}
+            autoComplete="current-password"
+          />
 
             <div className="login-options">
               <label className="remember">
