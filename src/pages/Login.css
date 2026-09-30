@@ -170,6 +170,28 @@
   color: #9aa0a6;
   font-size: 13px;
 }
+.password-field {
+  position: relative;
+}
+.password-field input {
+  width: 100%;
+  padding-right: 40px;
+  box-sizing: border-box;
+}
+.toggle-mdp {
+  position: absolute;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  
+}
+.info-mdp {
+  font-size: 13px;
+  color: #0f6e56;
+  margin-top: 12px;
+  text-align: center;
+}
 
 @media (max-width: 700px) {
   .login-layout {

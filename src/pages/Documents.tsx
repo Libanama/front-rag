@@ -1,22 +1,46 @@
+import { Link } from "react-router-dom";
+import { useState } from "react";
 import "./Documents.css";
 
 function Documents() {
-  const documents = [
+  const [documents, setDocuments] = useState([
   { id: 1, nom: "procedures-rh.pdf", statut: "traite", extraits: 12 },
   { id: 2, nom: "faq-produit.pdf", statut: "en_cours", extraits: 0 },
   { id: 3, nom: "reglement-interne.pdf", statut: "traite", extraits: 8 },
-];
+]);
+
+const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const fichier = e.target.files?.[0];
+  if (!fichier) return;
+
+  const id = Date.now();
+  const nouveauDoc = { id, nom: fichier.name, statut: "en_cours", extraits: 0 };
+  setDocuments((prev) => [nouveauDoc, ...prev]);
+
+  setTimeout(() => {
+    setDocuments((prev) =>
+      prev.map((doc) =>
+        doc.id === id ? { ...doc, statut: "traite", extraits: 10 } : doc
+      )
+    );
+  }, 2000);
+};
   return (
     <div className="documents-page">
       <header className="documents-header">
         <h1>Mes documents</h1>
-        <div className="avatar">L</div>
+        <div className="header-actions">
+          <Link to="/chat" className="nav-link">Chat →</Link>
+          <Link to="/" className="nav-link">Déconnexion</Link>
+          <div className="avatar">L</div>
+        </div>
       </header>
 
-      <div className="dropzone">
+      <label className="dropzone">
+        <input type="file" hidden onChange={handleUpload} />
         <div className="dropzone-icon">↑</div>
         <p>Glisse un fichier ici ou clique pour importer</p>
-      </div>
+      </label>
   
 
     <div className="doc-list">

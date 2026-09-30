@@ -66,6 +66,8 @@
 
 body {
   margin: 0;
+  background: #f4f2fb;
+  min-height: 100vh;
 }
 
 h1,

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import logo from "../assets/logo.png";
 import "./Login.css";
@@ -7,8 +8,19 @@ function Login() {
   const [motDePasse, setMotDePasse] = useState("");
   const handleSubmit = (e: React.FormEvent) => {
   e.preventDefault();
-  console.log("Email :", email, "| Mot de passe :", motDePasse);
+  navigate("/documents");
+  };
+  const navigate = useNavigate();
+  const [voirMdp, setVoirMdp] = useState(false);
+  const [infoMdp, setInfoMdp] = useState("");
+  const handleForgot = () => {
+  if (email.trim() === "") {
+    setInfoMdp("Entre d'abord ton adresse email ci-dessus.");
+  } else {
+    setInfoMdp(`Un lien de réinitialisation a été envoyé à ${email}.`);
+  }
 };
+
   return (
     <div className="login-layout">
       <div className="login-left">
@@ -41,23 +53,35 @@ function Login() {
             autoComplete="email"
           />
 
-            <label>Mot de passe</label>
-            <input
-            type="password"
-            placeholder="••••••••"
-            value={motDePasse}
-            onChange={(e) => setMotDePasse(e.target.value)}
-            autoComplete="current-password"
-          />
+            <div className="password-field">
+              <input
+                type={voirMdp ? "text" : "password"}
+                placeholder="••••••••"
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                className="toggle-mdp"
+                onClick={() => setVoirMdp(!voirMdp)}
+              >
+                {voirMdp ? "🙈" : "👁"}
+              </button>
+            </div>
 
             <div className="login-options">
               <label className="remember">
                 <input type="checkbox" /> Se souvenir de moi
               </label>
-              <span className="forgot">Mot de passe oublié ?</span>
+              <span className="forgot" onClick={handleForgot}>
+                Mot de passe oublié ?
+              </span>
             </div>
 
             <button type="submit">Se connecter</button>
+            {infoMdp && <p className="info-mdp">{infoMdp}</p>}
+         
           </form>
 
           <p className="signup">Pas encore de compte ? Créer un compte</p>

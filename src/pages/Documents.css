@@ -13,6 +13,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid #eeecf5;
   margin-bottom: 20px;
@@ -46,6 +47,7 @@
   color: #6b7079;
   margin-bottom: 20px;
   cursor: pointer;
+  display: block;
 }
 
 .dropzone-icon {
@@ -105,4 +107,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.nav-link {
+  color: #6d3bd4;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (max-width: 600px) {
+  .documents-page {
+    margin: 20px 12px;
+  }
 }
