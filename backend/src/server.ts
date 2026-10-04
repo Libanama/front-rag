@@ -1,17 +1,15 @@
 import express from "express";
 import { pool } from "./db.js";
+import documentsRouter from "./routes/documents.routes.js";
+import usersRouter from "./routes/users.routes.js";
+import { json } from "node:stream/consumers";
 
 const app = express();
 
-app.get("/api/health", (req, res) => {
-  res.json({
-    message: "Le backend fonctionne",
-  });
-});
+app.use(express.json());
 
-app.listen(3000, () => {
-  console.log("Backend lancé sur localhost:3000");
-});
+app.use("/api", documentsRouter);
+app.use("/api", usersRouter);
 
 app.get("/api/health/db", async (req, res) => {
   try {
@@ -27,4 +25,14 @@ app.get("/api/health/db", async (req, res) => {
         message: "Erreur de connexion à la base de données !",
       }));
   }
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    message: "Le backend fonctionne",
+  });
+});
+
+app.listen(3000, () => {
+  console.log("Backend lancé sur localhost:3000");
 });
