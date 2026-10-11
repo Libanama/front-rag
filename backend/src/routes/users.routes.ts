@@ -38,7 +38,7 @@ router.post("/users", async (req, res) => {
       [email, password, pseudo],
     );
     res.status(201).json({
-      user: result.rows,
+      user: result.rows[0],
     });
   } catch (error) {
     console.error(error);
