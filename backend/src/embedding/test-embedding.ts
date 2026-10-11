@@ -13,4 +13,13 @@ const response = await cohere.embed({
   outputDimension: 1536,
 });
 
-console.log(response.embeddings.float);
+const embeddings = response.embeddings;
+
+if (!embeddings || !("float" in embeddings) || !embeddings.float?.[0]) {
+  throw new Error("Aucun embedding float reçu de Cohere");
+}
+
+const vecteur = embeddings.float[0];
+
+console.log("Nombre de dimensions :", vecteur.length);
+console.log("Les 5 premières valeurs :", vecteur.slice(0, 5));
