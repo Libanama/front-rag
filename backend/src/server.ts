@@ -2,6 +2,7 @@ import express from "express";
 import { pool } from "./db.js";
 import documentsRouter from "./routes/documents.routes.js";
 import usersRouter from "./routes/users.routes.js";
+import embeddingRouter from "./routes/chunks.route.js";
 import { json } from "node:stream/consumers";
 
 const app = express();
@@ -10,6 +11,7 @@ app.use(express.json());
 
 app.use("/api", documentsRouter);
 app.use("/api", usersRouter);
+app.use("/api", embeddingRouter);
 
 app.get("/api/health/db", async (req, res) => {
   try {

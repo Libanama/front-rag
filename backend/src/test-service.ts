@@ -1,4 +1,4 @@
-import { genererEmbedding } from "./service/embedding.service.js";
+import { genererEmbedding } from "./services/embedding.service.js";
 
 async function testerService() {
   try {

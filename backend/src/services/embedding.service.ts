@@ -8,7 +8,7 @@ const cohere = new CohereClientV2({
 export async function genererEmbedding(texte: string) {
   const response = await cohere.embed({
     model: "embed-v5.0-pro",
-    texts: ["texte"],
+    texts: [texte],
     inputType: "search_document",
     embeddingTypes: ["float"],
     outputDimension: 1536,
