@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState, Fragment } from "react";
+import { poserQuestion } from "../services/api";
 import "./Chat.css";
 
 function Chat() {
@@ -19,16 +20,25 @@ function Chat() {
   ]);
   const [question, setQuestion] = useState("");
 
-  const handleSend = () => {
+  const handleSend = async () => {
   if (question.trim() === "") return;
-  const nouveauMessage = {
-    id: Date.now(),
-    role: "user",
-    text: question,
-    sources: [],
-  };
-  setMessages([...messages, nouveauMessage]);
+
+  const messageUser = { id: Date.now(), role: "user", text: question, sources: [] };
+  setMessages((prev) => [...prev, messageUser]);
   setQuestion("");
+
+  try {
+    const reponse = await poserQuestion(question);
+    const messageAssistant = {
+      id: Date.now() + 1,
+      role: "assistant",
+      text: reponse.data.reponse,
+      sources: reponse.data.sources,
+    };
+    setMessages((prev) => [...prev, messageAssistant]);
+  } catch {
+    console.log("Erreur lors de l'envoi de la question");
+  }
 };
 
   return (

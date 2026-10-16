@@ -1,29 +1,33 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getDocuments, uploadDocument } from "../services/api";
 import "./Documents.css";
 
+type Doc = {
+  id: number;
+  nom: string;
+  statut: string;
+  extraits: number;
+};
 function Documents() {
-  const [documents, setDocuments] = useState([
-  { id: 1, nom: "procedures-rh.pdf", statut: "traite", extraits: 12 },
-  { id: 2, nom: "faq-produit.pdf", statut: "en_cours", extraits: 0 },
-  { id: 3, nom: "reglement-interne.pdf", statut: "traite", extraits: 8 },
-]);
+  const [documents, setDocuments] = useState<Doc[]>([]);
 
-const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    getDocuments()
+      .then((reponse) => setDocuments(reponse.data))
+      .catch(() => console.log("Impossible de charger les documents"));
+}, []);
+
+const handleUpload = async(e: React.ChangeEvent<HTMLInputElement>) => {
   const fichier = e.target.files?.[0];
   if (!fichier) return;
-
-  const id = Date.now();
-  const nouveauDoc = { id, nom: fichier.name, statut: "en_cours", extraits: 0 };
-  setDocuments((prev) => [nouveauDoc, ...prev]);
-
-  setTimeout(() => {
-    setDocuments((prev) =>
-      prev.map((doc) =>
-        doc.id === id ? { ...doc, statut: "traite", extraits: 10 } : doc
-      )
-    );
-  }, 2000);
+   try {
+    await uploadDocument(fichier);
+    const reponse = await getDocuments();
+    setDocuments(reponse.data);
+  } catch {
+    console.log("Erreur lors de l'upload");
+  }
 };
   return (
     <div className="documents-page">

@@ -193,6 +193,13 @@
   text-align: center;
 }
 
+.erreur {
+  color: #c0392b;
+  font-size: 13px;
+  margin-top: 12px;
+  text-align: center;
+}
+
 @media (max-width: 700px) {
   .login-layout {
     flex-direction: column;

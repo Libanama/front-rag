@@ -1,3 +1,4 @@
+import { login } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import logo from "../assets/logo.png";
@@ -6,13 +7,21 @@ import "./Login.css";
 function Login() {
   const [email, setEmail] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
-  navigate("/documents");
-  };
+  setErreur("");
+  try {
+    const reponse = await login(email, motDePasse);
+    localStorage.setItem("token", reponse.data.token);
+    navigate("/documents");
+  } catch {
+    setErreur("Email ou mot de passe incorrect, ou serveur indisponible.");
+  }
+};
   const navigate = useNavigate();
   const [voirMdp, setVoirMdp] = useState(false);
   const [infoMdp, setInfoMdp] = useState("");
+  const [erreur, setErreur] = useState("");
   const handleForgot = () => {
   if (email.trim() === "") {
     setInfoMdp("Entre d'abord ton adresse email ci-dessus.");
@@ -44,6 +53,7 @@ function Login() {
           <p className="subtitle">Connecte-toi pour accéder à tes documents</p>
 
           <form onSubmit={handleSubmit}>
+            {erreur && <p className="erreur">{erreur}</p>}
             <label>Email</label>
             <input
             type="email"
