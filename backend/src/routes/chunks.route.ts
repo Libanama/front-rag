@@ -1,6 +1,7 @@
 import express from "express";
 import { pool } from "../db.js";
 import { genererEmbedding } from "../services/embedding.service.js";
+import { enregistrerChunks } from "../services/chunks.service.js";
 
 const router = express.Router();
 
@@ -8,20 +9,23 @@ router.post("/chunks", async (req, res) => {
   try {
     const { document_id, contenu, page } = req.body;
 
-    if (!document_id || typeof contenu !== "string" || !contenu.trim()) {
+    if (
+      !document_id ||
+      typeof contenu !== "string" ||
+      !contenu.trim() ||
+      Number.isInteger(page) ||
+      page <= 0
+    ) {
       return res.status(400).json({
         message: "document_id et contenu sont obligatoires",
       });
     }
 
-    const vecteur = await genererEmbedding(contenu);
-    const vecteurSql = JSON.stringify(vecteur);
-    const result = await pool.query(
-      "INSERT INTO chunks (document_id, contenu, page, embedding) VALUES ($1, $2, $3, $4::vector) RETURNING *",
-      [document_id, contenu, page, vecteurSql],
-    );
+    const chunk = await enregistrerChunks(document_id, contenu, page);
+
+    console.log("Chunk retourné par le service :", chunk);
     res.status(201).json({
-      embedding: result.rows[0],
+      Chunk: chunk,
     });
   } catch (error) {
     console.error(error);
@@ -31,7 +35,12 @@ router.post("/chunks", async (req, res) => {
 
 router.get("/chunks", async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM chunks");
+    const result = await pool.query(
+      "SELECT id, document_id, contenu, page FROM chunks",
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json("resultat introuvable !");
+    }
     res.json({
       chunk: result.rows,
     });
@@ -43,9 +52,10 @@ router.get("/chunks", async (req, res) => {
 
 router.get("/chunks/:id", async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM chunks WHERE id = $1", [
-      req.params.id,
-    ]);
+    const result = await pool.query(
+      "SELECT id, document_id, contenu, page FROM chunks WHERE id = $1",
+      [req.params.id],
+    );
     res.json({
       chunk: result.rows[0],
     });

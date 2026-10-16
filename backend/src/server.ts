@@ -3,12 +3,17 @@ import { pool } from "./db.js";
 import documentsRouter from "./routes/documents.routes.js";
 import usersRouter from "./routes/users.routes.js";
 import embeddingRouter from "./routes/chunks.route.js";
-import { json } from "node:stream/consumers";
+import cors from "cors";
 
 const app = express();
 
 app.use(express.json());
 
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 app.use("/api", documentsRouter);
 app.use("/api", usersRouter);
 app.use("/api", embeddingRouter);

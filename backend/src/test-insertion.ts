@@ -17,7 +17,7 @@ async function enregistrerChunks() {
     const vecteurSql = JSON.stringify(vecteur);
 
     const result = await pool.query(
-      "INSERT INTO shunks (document_id, contenu, page, embedding) VALUES ($1, $2, $3, $4::vector) RETURNING  id, document_id, contenu, page",
+      "INSERT INTO chunks (document_id, contenu, page, embedding) VALUES ($1, $2, $3, $4::vector) RETURNING  id, document_id, contenu, page",
       [documentId, contenu, page, vecteurSql],
     );
 
