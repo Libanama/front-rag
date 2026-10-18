@@ -8,6 +8,7 @@ const router = express.Router();
 router.post("/chunks", async (req, res) => {
   try {
     const { document_id, contenu, page } = req.body;
+    console.log("Données reçues :", req.body);
 
     if (
       !document_id ||

@@ -5,11 +5,14 @@ const cohere = new CohereClientV2({
   token: process.env.COHERE_API_KEY,
 });
 
-export async function genererEmbedding(texte: string) {
+export async function genererEmbedding(
+  texte: string,
+  type: "search_document" | "search_query",
+) {
   const response = await cohere.embed({
     model: "embed-v5.0-pro",
     texts: [texte],
-    inputType: "search_document",
+    inputType: type,
     embeddingTypes: ["float"],
     outputDimension: 1536,
   });

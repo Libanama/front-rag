@@ -15,7 +15,7 @@ export async function enregistrerChunks(
     throw new Error("Document ou contenu invalide");
   }
 
-  const vecteur = await genererEmbedding(contenu);
+  const vecteur = await genererEmbedding(contenu, "search_document");
   const vecteurSql = JSON.stringify(vecteur);
 
   const result = await pool.query(
