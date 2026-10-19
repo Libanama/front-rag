@@ -2,7 +2,7 @@ import { pool } from "../db.js";
 import { genererEmbedding } from "./embedding.service.js";
 
 export async function rechercherChunks(question: string) {
-  if (question === "") {
+  if (typeof question !== "string" || !question.trim()) {
     throw new Error("La question ne peut pas être vide !");
   }
 

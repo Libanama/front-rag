@@ -13,7 +13,7 @@ async function enregistrerChunks() {
     if (!documentId || typeof contenu !== "string" || !contenu.trim()) {
       throw new Error("document_id et contenu sont obligatoires");
     }
-    const vecteur = await genererEmbedding(contenu);
+    const vecteur = await genererEmbedding(contenu, "search_document");
     const vecteurSql = JSON.stringify(vecteur);
 
     const result = await pool.query(
