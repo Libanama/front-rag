@@ -1,6 +1,8 @@
 import { Result } from "pg";
 import { pool } from "../db.js";
 import express from "express";
+import { upload } from "../middleware/upload.middleware.js";
+import { extraireTextePDF } from "../services/pdf.service.js";
 
 const router = express.Router();
 
@@ -48,6 +50,32 @@ router.post("/documents", async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json("Erreur lors de l'insertion en base de données");
+  }
+});
+
+router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        message: "Aucun fichier envoyé",
+      });
+    }
+
+    const { originalname, mimetype, size, buffer } = req.file;
+    await extraireTextePDF(buffer);
+    return res.status(200).json({
+      message: "fichier recu avec succès !",
+      fichier: {
+        nom: originalname,
+        Type: mimetype,
+        Taille: size,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      Error: "Une erreur s'est produite !",
+    });
   }
 });
 
