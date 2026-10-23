@@ -15,5 +15,11 @@ export async function extraireTextePDF(buffer: Buffer) {
 
   const contenu = await page.getTextContent();
 
-  console.log(contenu.items);
+  const elementsTextuel = contenu.items.filter(
+    (item): item is typeof item & { str: string } => "str" in item,
+  );
+
+  const texte = elementsTextuel.map((item) => item.str).join(" ");
+
+  console.log("Texte extrait :", texte);
 }
