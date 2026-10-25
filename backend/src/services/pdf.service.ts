@@ -10,16 +10,23 @@ export async function extraireTextePDF(buffer: Buffer) {
   }).promise;
 
   console.log("Nombre de page", pdf.numPages);
+  const pageExtraites: { page: number; contenu: string }[] = [];
+  for (let numeroPage = 1; numeroPage <= pdf.numPages; numeroPage++) {
+    const page = await pdf.getPage(numeroPage);
+    const contenu = await page.getTextContent();
 
-  const page = await pdf.getPage(1);
+    const elementsTextuel = contenu.items.filter(
+      (item): item is typeof item & { str: string } => "str" in item,
+    );
 
-  const contenu = await page.getTextContent();
+    const texte = elementsTextuel.map((item) => item.str).join(" ");
+    console.log(`page ${numeroPage} : ${texte}`);
 
-  const elementsTextuel = contenu.items.filter(
-    (item): item is typeof item & { str: string } => "str" in item,
-  );
-
-  const texte = elementsTextuel.map((item) => item.str).join(" ");
-
-  console.log("Texte extrait :", texte);
+    const nouvellePage = {
+      page: numeroPage,
+      contenu: texte,
+    };
+    pageExtraites.push(nouvellePage);
+  }
+  return pageExtraites;
 }
