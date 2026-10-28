@@ -62,7 +62,11 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
     }
 
     const { originalname, mimetype, size, buffer } = req.file;
-    await extraireTextePDF(buffer);
+    const pagesExtraites = await extraireTextePDF(buffer);
+    console.log(
+      "Nombre de pages recues par la route : ",
+      pagesExtraites.length,
+    );
     return res.status(200).json({
       message: "fichier recu avec succès !",
       fichier: {

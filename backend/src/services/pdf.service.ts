@@ -28,5 +28,7 @@ export async function extraireTextePDF(buffer: Buffer) {
     };
     pageExtraites.push(nouvellePage);
   }
+
+  console.log("page extraites : ", pageExtraites.length);
   return pageExtraites;
 }
