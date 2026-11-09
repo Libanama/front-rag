@@ -1,6 +1,15 @@
-export function decouperTexte(texte: string) {
-  const tailleChunk = 1000;
-  const chevauchement = 200;
+export function decouperTexte(
+  texte: string,
+  tailleChunk: number,
+  chevauchement: number,
+): string[] {
+  if (chevauchement < 0 || chevauchement >= tailleChunk) {
+    throw new Error("chevauchement invalide");
+  }
+
+  if (tailleChunk <= 0) {
+    throw new Error("Chunk invalide");
+  }
 
   const chunks: string[] = [];
 
@@ -9,7 +18,11 @@ export function decouperTexte(texte: string) {
     position < texte.length;
     position += tailleChunk - chevauchement
   ) {
-    const morceau = texte.slice(position, position + tailleChunk);
+    const finTheorique = position + tailleChunk;
+    const fin = texte.lastIndexOf(" ", finTheorique);
+
+    const finChunk = fin === -1 ? finTheorique : fin;
+    const morceau = texte.slice(position, finChunk);
 
     chunks.push(morceau);
   }
@@ -32,7 +45,7 @@ export function decouperPages(pages: PagePDF[]): Chunk[] {
 
   for (const pagePDF of pages) {
     const texte = pagePDF.contenu;
-    const morceaux = decouperTexte(texte);
+    const morceaux = decouperTexte(texte, 1000, 200);
 
     for (const morceau of morceaux) {
       const chunk = {
