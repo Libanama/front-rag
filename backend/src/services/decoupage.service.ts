@@ -12,12 +12,9 @@ export function decouperTexte(
   }
 
   const chunks: string[] = [];
+  let position = 0;
 
-  for (
-    let position = 0;
-    position < texte.length;
-    position += tailleChunk - chevauchement
-  ) {
+  while (position < texte.length) {
     const finTheorique = position + tailleChunk;
     const fin = texte.lastIndexOf(" ", finTheorique);
 
@@ -25,6 +22,10 @@ export function decouperTexte(
     const morceau = texte.slice(position, finChunk);
 
     chunks.push(morceau);
+
+    const prochainePosition = finChunk - chevauchement;
+
+    position = Math.max(position + 1, prochainePosition);
   }
 
   return chunks;
