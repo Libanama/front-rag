@@ -1,5 +1,6 @@
 import { pool } from "../db.js";
 import { genererEmbedding } from "./embedding.service.js";
+import { decouperPages, type Chunk } from "./decoupage.service.js";
 
 export async function enregistrerChunks(
   documentId: number,
@@ -24,4 +25,13 @@ export async function enregistrerChunks(
   );
 
   return result.rows[0];
+}
+
+export async function enregistrerTousLesChunks(
+  documentId: number,
+  chunks: Chunk[],
+) {
+  for (const chunk of chunks) {
+    await enregistrerChunks(documentId, chunk.contenu, chunk.page);
+  }
 }

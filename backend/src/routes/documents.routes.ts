@@ -3,6 +3,8 @@ import { pool } from "../db.js";
 import express from "express";
 import { upload } from "../middleware/upload.middleware.js";
 import { extraireTextePDF } from "../services/pdf.service.js";
+import { decouperPages } from "../services/decoupage.service.js";
+import { enregistrerTousLesChunks } from "../services/chunks.service.js";
 
 const router = express.Router();
 
@@ -60,19 +62,30 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
         message: "Aucun fichier envoyé",
       });
     }
-
+    const { user_id, statut } = req.body;
     const { originalname, mimetype, size, buffer } = req.file;
     const pagesExtraites = await extraireTextePDF(buffer);
     console.log(
       "Nombre de pages recues par la route : ",
       pagesExtraites.length,
     );
-    return res.status(200).json({
-      message: "fichier recu avec succès !",
+
+    const result = await pool.query(
+      "INSERT INTO documents (user_id, nom, statut) VALUES ($1, $2, $3) RETURNING *",
+      [user_id, originalname, statut],
+    );
+    const documentId = result.rows[0].id;
+    const chunks = decouperPages(pagesExtraites);
+
+    await enregistrerTousLesChunks(documentId, chunks);
+    return res.status(201).json({
+      message: "Document créé avec succès !",
+      document: result.rows[0],
       fichier: {
         nom: originalname,
         Type: mimetype,
         Taille: size,
+        nombreChunks: chunks.length,
       },
     });
   } catch (error) {

@@ -1,3 +1,8 @@
+export type Chunk = {
+  page: number;
+  contenu: string;
+};
+
 export function decouperTexte(
   texte: string,
   tailleChunk: number,
@@ -16,27 +21,41 @@ export function decouperTexte(
 
   while (position < texte.length) {
     const finTheorique = position + tailleChunk;
-    const fin = texte.lastIndexOf(" ", finTheorique);
+    const finLimitee = Math.min(finTheorique, texte.length);
 
-    const finChunk = fin === -1 ? finTheorique : fin;
-    const morceau = texte.slice(position, finChunk);
+    const espaceFin = texte.lastIndexOf(" ", finLimitee);
+    const finChunk =
+      finLimitee === texte.length
+        ? texte.length
+        : espaceFin > position
+          ? espaceFin
+          : finLimitee;
 
-    chunks.push(morceau);
+    const morceau = texte.slice(position, finChunk).trim();
 
-    const prochainePosition = finChunk - chevauchement;
+    if (morceau.length > 0) {
+      chunks.push(morceau);
+    }
 
-    position = Math.max(position + 1, prochainePosition);
+    if (finChunk >= texte.length) {
+      break;
+    }
+
+    const prochainePosition = Math.max(position + 1, finChunk - chevauchement);
+
+    const espaceDebut = texte.lastIndexOf(" ", prochainePosition);
+
+    if (espaceDebut > position) {
+      position = espaceDebut + 1;
+    } else {
+      position = prochainePosition;
+    }
   }
 
   return chunks;
 }
 
 type PagePDF = {
-  page: number;
-  contenu: string;
-};
-
-type Chunk = {
   page: number;
   contenu: string;
 };
@@ -59,3 +78,7 @@ export function decouperPages(pages: PagePDF[]): Chunk[] {
 
   return chunks;
 }
+
+const texte = "Le serveur vérifie le mot de passe avant de créer une session.";
+
+console.log(decouperTexte(texte, 20, 5));
