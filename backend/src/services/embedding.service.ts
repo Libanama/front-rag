@@ -1,9 +1,4 @@
-import "dotenv/config";
-import { CohereClientV2 } from "cohere-ai";
-
-const cohere = new CohereClientV2({
-  token: process.env.COHERE_API_KEY,
-});
+import { cohere } from "./cohere.client.js";
 
 export async function genererEmbedding(
   texte: string,

@@ -5,7 +5,7 @@ const router = express.Router();
 
 router.post("/search", async (req, res) => {
   try {
-    const { question } = req.body;
+    const { question, userId } = req.body;
 
     if (typeof question !== "string" || !question.trim()) {
       return res.status(400).json({
@@ -13,7 +13,13 @@ router.post("/search", async (req, res) => {
       });
     }
 
-    const search = await rechercherChunks(question);
+    if (!Number.isInteger(userId) || userId <= 0) {
+      return res.status(400).json({
+        message: "userId invalid",
+      });
+    }
+
+    const search = await rechercherChunks(question, userId);
     return res.status(200).json({
       Resultat: search,
     });

@@ -5,6 +5,7 @@ import usersRouter from "./routes/users.routes.js";
 import embeddingRouter from "./routes/chunks.route.js";
 import cors from "cors";
 import searchRouteur from "./routes/recherche.route.js";
+import chatRouter from "./routes/chat.route.js";
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use("/api", documentsRouter);
 app.use("/api", usersRouter);
 app.use("/api", embeddingRouter);
 app.use("/api", searchRouteur);
+app.use("/api", chatRouter);
 
 app.get("/api/health/db", async (req, res) => {
   try {
