@@ -12,10 +12,11 @@ export async function rechercherChunks(question: string, userId: number) {
 
   const vecteur = await genererEmbedding(question, "search_query");
   const vecteurSql = JSON.stringify(vecteur);
+  const distanceMax = 0.6;
 
   const result = await pool.query(
-    "SELECT chunks.id, chunks.document_id, chunks.contenu, chunks.page, chunks.embedding <=> $1::vector AS distance FROM chunks JOIN documents ON chunks.document_id = documents.id WHERE chunks.embedding IS NOT NULL AND documents.user_id = $2 ORDER BY distance ASC LIMIT 3",
-    [vecteurSql, userId],
+    "SELECT chunks.id, chunks.document_id, chunks.contenu, chunks.page, documents.nom as nom_document, chunks.embedding <=> $1::vector AS distance FROM chunks JOIN documents ON chunks.document_id = documents.id WHERE chunks.embedding IS NOT NULL AND documents.user_id = $2 AND chunks.embedding <=> $1::vector < $3 ORDER BY distance ASC LIMIT 3",
+    [vecteurSql, userId, distanceMax],
   );
 
   return result.rows;

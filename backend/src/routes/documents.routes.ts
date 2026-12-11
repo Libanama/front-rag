@@ -5,6 +5,11 @@ import { upload } from "../middleware/upload.middleware.js";
 import { extraireTextePDF } from "../services/pdf.service.js";
 import { decouperPages } from "../services/decoupage.service.js";
 import { enregistrerTousLesChunks } from "../services/chunks.service.js";
+import { calculerEmpreinte } from "../services/empreinte.js";
+import {
+  verificationDocumentByEmpreinte,
+  verifierDocumentExistant,
+} from "../services/verification-documents.service.js";
 
 const router = express.Router();
 
@@ -55,45 +60,81 @@ router.post("/documents", async (req, res) => {
   }
 });
 
+export default router;
+
 router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({
-        message: "Aucun fichier envoyé",
+        message: "Aucun fichier envoyé !",
       });
     }
     const { user_id, statut } = req.body;
     const { originalname, mimetype, size, buffer } = req.file;
-    const pagesExtraites = await extraireTextePDF(buffer);
-    console.log(
-      "Nombre de pages recues par la route : ",
-      pagesExtraites.length,
+
+    const empreinte = calculerEmpreinte(buffer);
+    const documentsExistants = await verifierDocumentExistant(
+      Number(user_id),
+      originalname,
+    );
+    const empreinteExistante = await verificationDocumentByEmpreinte(
+      Number(user_id),
+      empreinte,
     );
 
+    if (documentsExistants.length > 0) {
+      const documentIdentique = documentsExistants.find(
+        (document) => document.empreinte_sha256 === empreinte,
+      );
+      if (documentIdentique) {
+        return res.status(409).json({
+          message: "Ce document existe déjà !",
+          document: documentIdentique,
+        });
+      }
+      return res.status(409).json({
+        message: "Un document existant porte le même nom !",
+        nouveauFichier: {
+          nom: originalname,
+          empreinte,
+        },
+
+        documentsExistants,
+      });
+    }
+    if (empreinteExistante.length > 0) {
+      return res.status(409).json({
+        message: "Ce document existe déjà sous un autre nom!",
+        documentExistant: empreinteExistante,
+      });
+    }
+    const pagesExtraites = await extraireTextePDF(buffer);
+    console.log("nombre de pages reçues par la route :", pagesExtraites.length);
+
     const result = await pool.query(
-      "INSERT INTO documents (user_id, nom, statut) VALUES ($1, $2, $3) RETURNING *",
-      [user_id, originalname, statut],
+      "INSERT INTO documents (user_id, nom, statut, empreinte_sha256) VALUES ($1, $2, $3, $4) RETURNING *",
+      [user_id, originalname, statut, empreinte],
     );
+
     const documentId = result.rows[0].id;
     const chunks = decouperPages(pagesExtraites);
 
     await enregistrerTousLesChunks(documentId, chunks);
+
     return res.status(201).json({
       message: "Document créé avec succès !",
       document: result.rows[0],
       fichier: {
         nom: originalname,
-        Type: mimetype,
-        Taille: size,
-        nombreChunks: chunks.length,
+        type: mimetype,
+        taille: size,
+        nombreDeChunks: chunks.length,
       },
     });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({
-      Error: "Une erreur s'est produite !",
+    res.status(500).json({
+      error: "Une erreure s'est produite ! ",
     });
   }
 });
-
-export default router;

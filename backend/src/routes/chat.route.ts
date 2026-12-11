@@ -15,9 +15,9 @@ router.post("/chat", async (req, res) => {
   }
 
   try {
-    const reponse = await traiterQuestion(question, userId);
+    const resultat = await traiterQuestion(question, userId);
 
-    res.status(200).json({ reponse });
+    res.status(200).json({ resultat });
   } catch (error) {
     console.error(error);
 

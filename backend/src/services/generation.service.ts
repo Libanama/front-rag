@@ -7,7 +7,7 @@ export async function genereReponse(question: string, contexte: string) {
       {
         role: "system",
         content:
-          "Tu es un assistant documentaire. Réponds uniquement à partir du contexte fourni. Si le contexte ne contient pas la réponse, indique que les informations sont insuffisantes. N'invente aucune information.",
+          "Tu es un assistant documentaire. Réponds uniquement à partir du contexte fourni. N'invente aucune information. Lorsque tu utilises une information, indique le nom du document et le numéro de page correspondants. Si le contexte ne contient pas la réponse, indique que les informations sont insuffisantes.",
       },
       {
         role: "user",

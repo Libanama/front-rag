@@ -8,9 +8,21 @@ export async function traiterQuestion(question: string, userId: number) {
     return "je ne dispose pas des éléments nécessaires pour traiter votre demande !";
   }
 
-  const contexte = chunks.map((chunk) => chunk.contenu).join("\n\n");
+  const contexte = chunks
+    .map(
+      (chunk) =>
+        `Document: ${chunk.nom_document}\nPAge: ${chunk.page}\nContenu ${chunk.contenu},`,
+    )
+    .join("\n\n");
 
   const reponse = await genereReponse(question, contexte);
 
-  return reponse;
+  const sources = chunks.map((chunk) => ({
+    document_id: chunk.document_id,
+    nom_document: chunk.nom_document,
+    page: chunk.page,
+    contenu: chunk.contenu,
+  }));
+
+  return { reponse, sources };
 }
