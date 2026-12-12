@@ -10,6 +10,7 @@ import {
   verificationDocumentByEmpreinte,
   verifierDocumentExistant,
 } from "../services/verification-documents.service.js";
+import { json } from "node:stream/consumers";
 
 const router = express.Router();
 
@@ -46,6 +47,7 @@ router.get("/documents/:id", async (req, res) => {
 router.post("/documents", async (req, res) => {
   try {
     const { user_id, nom, statut } = req.body;
+
     const result = await pool.query(
       "INSERT INTO documents (user_id, nom, statut) VALUES ($1, $2, $3) RETURNING *",
       [user_id, nom, statut],
@@ -70,6 +72,7 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
       });
     }
     const { user_id, statut } = req.body;
+    const { decision, document_id } = req.body;
     const { originalname, mimetype, size, buffer } = req.file;
 
     const empreinte = calculerEmpreinte(buffer);
@@ -82,6 +85,8 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
       empreinte,
     );
 
+    let documentARemplacer: Number | null = null;
+
     if (documentsExistants.length > 0) {
       const documentIdentique = documentsExistants.find(
         (document) => document.empreinte_sha256 === empreinte,
@@ -92,15 +97,47 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
           document: documentIdentique,
         });
       }
-      return res.status(409).json({
-        message: "Un document existant porte le même nom !",
-        nouveauFichier: {
-          nom: originalname,
-          empreinte,
-        },
+      if (!decision) {
+        return res.status(409).json({
+          message: "Un document existant porte le même nom",
+          choixPossible: ["annuler, conserver, remplacer"],
+          nouveauFichier: {
+            nom: originalname,
+            empreinte,
+          },
+          documentsExistants,
+        });
+      }
+      if (decision === "annuler") {
+        return res.status(200).json({
+          message: "Incersion annulée !",
+        });
+      }
+      if (decision === "remplacer") {
+        const id = Number(document_id);
 
-        documentsExistants,
-      });
+        if (!Number.isInteger(id) || id <= 0) {
+          return res.status(400).json({
+            message: "identifiant invalide !",
+          });
+        }
+        const documentCible = documentsExistants.find(
+          (document) => document.id === id,
+        );
+        if (!documentCible) {
+          return res.status(404).json({
+            message: "Document introuvable.",
+          });
+        }
+        documentARemplacer = id;
+      }
+      if (decision === "conserver") {
+      }
+      if (!["annuler, conserver, remplacer"].includes(decision)) {
+        return res.status(400).json({
+          message: "Décision invalide !",
+        });
+      }
     }
     if (empreinteExistante.length > 0) {
       return res.status(409).json({
