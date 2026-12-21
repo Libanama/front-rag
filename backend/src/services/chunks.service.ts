@@ -1,11 +1,13 @@
 import { pool } from "../db.js";
+import { PoolClient } from "pg";
 import { genererEmbedding } from "./embedding.service.js";
-import { decouperPages, type Chunk } from "./decoupage.service.js";
+import { Chunk } from "./decoupage.service.js";
 
 export async function enregistrerChunks(
   documentId: number,
   contenu: string,
   page: number,
+  client?: PoolClient,
 ) {
   if (
     !Number.isInteger(documentId) ||
@@ -19,10 +21,13 @@ export async function enregistrerChunks(
   const vecteur = await genererEmbedding(contenu, "search_document");
   const vecteurSql = JSON.stringify(vecteur);
 
-  const result = await pool.query(
-    "INSERT INTO chunks (document_id, contenu, page, embedding) VALUES ($1, $2, $3, $4::vector) RETURNING id, document_id, contenu, page",
-    [documentId, contenu, page, vecteurSql],
-  );
+  const sql =
+    "INSERT INTO chunks (document_id, contenu, page, embedding) VALUES ($1, $2, $3, $4::vector) RETURNING id, document_id, contenu, page";
+  const valeurs = [documentId, contenu, page, vecteurSql];
+
+  const result = client
+    ? await client.query(sql, valeurs)
+    : await pool.query(sql, valeurs);
 
   return result.rows[0];
 }
@@ -30,8 +35,39 @@ export async function enregistrerChunks(
 export async function enregistrerTousLesChunks(
   documentId: number,
   chunks: Chunk[],
+  client?: PoolClient,
 ) {
   for (const chunk of chunks) {
-    await enregistrerChunks(documentId, chunk.contenu, chunk.page);
+    await enregistrerChunks(documentId, chunk.contenu, chunk.page, client);
+  }
+}
+
+export async function preparerChunks(chunks: Chunk[]) {
+  const chunksPrepares = [];
+
+  for (const chunk of chunks) {
+    const embedding = await genererEmbedding(chunk.contenu, "search_document");
+    chunksPrepares.push({
+      ...chunk,
+      embedding: JSON.stringify(embedding),
+    });
+  }
+  return chunksPrepares;
+}
+
+export async function enregistrerChunksPrepares(
+  documentId: number,
+  chunksPrepares: {
+    page: number;
+    contenu: string;
+    embedding: string;
+  }[],
+  client: PoolClient,
+) {
+  for (const chunk of chunksPrepares) {
+    await client.query(
+      `INSERT INTO chunks (document_id, contenu, page, embedding) VALUES ($1, $2, $3, $4::vector)`,
+      [documentId, chunk.contenu, chunk.page, chunk.embedding],
+    );
   }
 }
