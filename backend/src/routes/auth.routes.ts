@@ -108,6 +108,7 @@ router.post("/login", async (req, res) => {
 
     return res.status(200).json({
       message: "connexion réussie",
+      token,
       id: utilisateur.id,
       email: utilisateur.email,
       pseudo: utilisateur.pseudo,

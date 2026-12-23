@@ -12,12 +12,17 @@ import {
   verificationDocumentByEmpreinte,
   verifierDocumentExistant,
 } from "../services/verification-documents.service.js";
+import { authentifier } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-router.get("/documents", async (req, res) => {
+router.get("/documents", authentifier, async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM documents");
+
+    const userId = res.locals.userId;
+    const result = await pool.query("SELECT * FROM documents WHERE user_id = $1",
+      [userId]
+    );
     res.json({
       documents: result.rows,
     });
@@ -29,43 +34,59 @@ router.get("/documents", async (req, res) => {
   }
 });
 
-router.get("/documents/:id", async (req, res) => {
+router.get("/documents/:id", authentifier, async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM documents WHERE id = $1", [
-      req.params.id,
+    const userId = res.locals.userId;
+    const documentId = Number(req.params.id);
+
+    if(!Number.isInteger(documentId || documentId <= 0)){
+      return res.status(400).json ({
+        message: "L'identifiant envoyé est invalide",
+      });
+    }
+
+    const result = await pool.query("SELECT * FROM documents WHERE id = $1 AND user_id = $2", [
+      documentId, userId,
     ]);
+    if(result.rows.length === 0){
+      return res.status(404).json({
+        message: "Document introuvable.",
+      });
+    }
+
     res.json({
       documents: result.rows[0],
     });
   } catch (error) {
-    console.error(error);
+
     res.status(500).json({
       message: "Erreur lors du chargement des documents !",
     });
   }
 });
 
-router.post("/documents", async (req, res) => {
+router.post("/documents", authentifier, async (req, res) => {
   try {
-    const { user_id, nom, statut } = req.body;
+    const userId = res.locals.userId;
+    const { nom, statut } = req.body;
 
     const result = await pool.query(
       "INSERT INTO documents (user_id, nom, statut) VALUES ($1, $2, $3) RETURNING *",
-      [user_id, nom, statut],
+      [userId, nom, statut],
     );
 
     res.status(201).json({
       document: result.rows[0],
     });
   } catch (error) {
-    console.error(error);
+
     res.status(500).json("Erreur lors de l'insertion en base de données");
   }
 });
 
-export default router;
 
-router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
+
+router.post("/documents/upload", authentifier, upload.single("fichier"), async (req, res) => {
   try {
     // 1. Vérifier la présence du fichier
     if (!req.file) {
@@ -74,16 +95,11 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
       });
     }
 
-    const { user_id, statut, decision, document_id } = req.body;
+    const userId = res.locals.userId;
+    const { statut, decision, document_id } = req.body;
     const { originalname, mimetype, size, buffer } = req.file;
 
-    const userId = Number(user_id);
 
-    if (!Number.isInteger(userId) || userId <= 0) {
-      return res.status(400).json({
-        message: "Identifiant utilisateur invalide !",
-      });
-    }
 
     // 2. Calculer l'empreinte et rechercher les doublons
     const empreinte = calculerEmpreinte(buffer);
@@ -214,10 +230,6 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
       await client.query("BEGIN");
 
       if (documentARemplacer !== null) {
-        // Supprimer les anciens chunks
-        await client.query("DELETE FROM chunks WHERE document_id = $1", [
-          documentARemplacer,
-        ]);
 
         // Mettre à jour le document existant
         const result = await client.query(
@@ -235,6 +247,12 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
         }
 
         documentEnregistre = result.rows[0];
+
+        // Supprimer les anciens chunks
+        await client.query("DELETE FROM chunks WHERE document_id = $1", [
+          documentARemplacer,
+        ]);
+
       } else {
         // Créer un nouveau document
         const result = await client.query(
@@ -291,3 +309,5 @@ router.post("/documents/upload", upload.single("fichier"), async (req, res) => {
     });
   }
 });
+
+export default router;
