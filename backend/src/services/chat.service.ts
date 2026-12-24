@@ -1,13 +1,15 @@
-
 import { pool } from "../db.js";
 import { rechercherChunks } from "./recherche.service.js";
 import { genereReponse } from "./generation.service.js";
+import { recupererHistorique } from "./historique.service.js";
+import type { MessageHistorique } from "./generation.service.js";
 
 export async function traiterQuestion(
   question: string,
   userId: number,
   conversationId?: number,
 ) {
+  let historique: MessageHistorique[] = [];
   // 1. Vérifier si la conversation existe et appartient à l'utilisateur
   if (conversationId !== undefined) {
     const verification = await pool.query(
@@ -19,6 +21,7 @@ export async function traiterQuestion(
     if (verification.rows.length === 0) {
       throw new Error("CONVERSATION_INTRouvable");
     }
+    historique = await recupererHistorique(conversationId, userId);
   }
 
   // 2. Rechercher les informations dans les documents
@@ -38,7 +41,7 @@ export async function traiterQuestion(
       .join("\n\n");
 
     // 3. Générer la réponse
-    reponse = await genereReponse(question, contexte);
+    reponse = await genereReponse(question, contexte, historique);
   }
 
   // 4. Enregistrer les messages dans PostgreSQL
